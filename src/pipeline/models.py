@@ -84,7 +84,38 @@ def validate_yarns(raw_records: list[dict]) -> tuple[list[Yarn], list[dict]]:
 
     return valid, quarantined
 
+from datetime import date
 
+from pydantic import field_validator
+
+
+class FredObservation(BaseModel):
+    series_id: str = Field(min_length=1)
+    obs_date: date
+    value: float | None
+    realtime_start: date
+
+    @field_validator("value", mode="before")
+    @classmethod
+    def missing_marker(cls, v):
+        """FRED uses '.' for 'no value for this month'."""
+        return None if v in (".", "", None) else v
+
+
+def validate_fred(raw_rows: list[dict]) -> tuple[list[FredObservation], list[dict]]:
+    valid, quarantined = [], []
+    for raw in raw_rows:
+        try:
+            valid.append(FredObservation(
+                series_id=raw.get("series_id"),
+                obs_date=raw.get("date"),
+                value=raw.get("value"),
+                realtime_start=raw.get("realtime_start"),
+            ))
+        except ValidationError as exc:
+            quarantined.append({"id": f"{raw.get('series_id')}:{raw.get('date')}",
+                                "reason": _readable(exc), "raw": raw})
+    return valid, quarantined
 # ---------- Quick manual check ----------
 
 if __name__ == "__main__":

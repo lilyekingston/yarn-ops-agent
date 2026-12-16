@@ -7,7 +7,7 @@ import psycopg
 from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-SCHEMA_FILE = PROJECT_ROOT / "sql" / "001_schema.sql"
+SQL_DIR = PROJECT_ROOT / "sql"
 
 
 def get_connection() -> psycopg.Connection:
@@ -22,9 +22,11 @@ def get_connection() -> psycopg.Connection:
 
 
 def init_schema() -> None:
-    """Create tables if they don't exist. Safe to run repeatedly."""
+    """Run every .sql file in sql/ in order (001, 002, ...). Safe to rerun."""
     with get_connection() as conn:
-        conn.execute(SCHEMA_FILE.read_text())
+        for sql_file in sorted(SQL_DIR.glob("*.sql")):
+            conn.execute(sql_file.read_text())
+            print(f"Applied {sql_file.name}")
 
 
 if __name__ == "__main__":

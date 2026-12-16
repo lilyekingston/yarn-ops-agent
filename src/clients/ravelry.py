@@ -18,28 +18,7 @@ BASE_URL = "https://api.ravelry.com"
 
 
 # ---------- Error types ----------
-# Each failure gets its own class so later code can react differently:
-# an auth error needs a human, a rate limit just needs waiting.
-
-class RavelryError(Exception):
-    """Base class for all Ravelry client errors."""
-
-
-class AuthError(RavelryError):
-    """Credentials missing, wrong, or not authorized (401/403)."""
-
-
-class RateLimitError(RavelryError):
-    """Still rate-limited (429) after all retries."""
-
-
-class ServerError(RavelryError):
-    """Ravelry returned 5xx or was unreachable after all retries."""
-
-
-class SchemaError(RavelryError):
-    """The response didn't have the structure we expected."""
-
+from src.clients.errors import ApiError as RavelryError, AuthError, RateLimitError, ServerError, SchemaError
 
 # ---------- Client ----------
 

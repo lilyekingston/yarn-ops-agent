@@ -1,0 +1,6 @@
+sources:
+  fred:
+    lookback_months: 24
+    series:
+      PCU313313: Textile Mills
+      PCU314314: Textile Product Mills
