@@ -1,6 +1,23 @@
 sources:
+  ravelry_yarns:
+    checks:
+      row_count:
+        lookback_runs: 7        # compare to the last 7 successful runs
+        min_history: 3          # need at least 3 past runs before judging
+        max_drop_pct: 30        # alarm if 30%+ below the recent average
+      null_rate:
+        limits_pct:             # alarm if more than this % of records are empty
+          yarn_weight: 5
+          yarn_fibers: 5
+          yarn_company: 10
+      schema_drift:
+        required_fields: [id, name, yarn_weight, yarn_fibers, yarn_company]
+
   fred:
     lookback_months: 24
     series:
       PCU313313: Textile Mills
       PCU314314: Textile Product Mills
+    checks:
+      freshness:
+        max_months_behind: 2    # PPI for a month is published the following month
