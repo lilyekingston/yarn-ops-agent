@@ -32,8 +32,9 @@ def _recent_counts(conn, source: str, run_id: int, n: int) -> list[int]:
     """Records fetched by the last n successful runs before this one."""
     rows = conn.execute(
         """SELECT records_fetched FROM pipeline_runs
-           WHERE source = %s AND status = 'success' AND run_id < %s
+            WHERE source = %s AND status = 'success' AND run_id < %s
                  AND records_fetched IS NOT NULL
+                 AND chaos_scenario IS NULL
            ORDER BY run_id DESC LIMIT %s""",
         (source, run_id, n),
     ).fetchall()
@@ -43,7 +44,8 @@ def _recent_counts(conn, source: str, run_id: int, n: int) -> list[int]:
 def _previous_good_run(conn, source: str, run_id: int) -> int | None:
     return conn.execute(
         """SELECT max(run_id) FROM pipeline_runs
-           WHERE source = %s AND status = 'success' AND run_id < %s""",
+            WHERE source = %s AND status = 'success' AND run_id < %s
+                 AND chaos_scenario IS NULL""",
         (source, run_id),
     ).fetchone()[0]
 
@@ -128,10 +130,11 @@ CHECKS_BY_SOURCE = {
 
 # ---------- Public functions ----------
 
-def run_checks(conn, source: str, run_id: int) -> list[Event]:
+def run_checks(conn, source: str, run_id: int, today: date | None = None) -> list[Event]:
     cfg = load_config()[source]
+    if source == "fred":
+        return check_fred_run(conn, run_id, cfg, today=today)
     return CHECKS_BY_SOURCE[source](conn, run_id, cfg)
-
 
 def record_events(conn, source: str, run_id: int | None, events: list[Event]) -> None:
     with conn.cursor() as cur:

@@ -48,8 +48,8 @@ ON CONFLICT (yarn_id) DO UPDATE SET
 from src.pipeline.runs import start_run, finish_run
 
 
-def run(page_size: int = 50, max_pages: int = 4) -> int:
-    client = RavelryClient()
+def run(page_size: int = 50, max_pages: int = 4, client=None) -> int:
+    client = client or RavelryClient()
 
     with get_connection() as conn:
         run_id = start_run(conn, SOURCE)

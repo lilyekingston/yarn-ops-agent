@@ -28,9 +28,9 @@ def months_ago(n: int) -> str:
     return date(year, month, 1).isoformat()
 
 
-def run() -> int:
+def run(client=None) -> int:
     cfg = yaml.safe_load(CONFIG_FILE.read_text())["sources"]["fred"]
-    client = FredClient()
+    client = client or FredClient()
 
     with get_connection() as conn:
         run_id = start_run(conn, SOURCE)
