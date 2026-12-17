@@ -123,7 +123,8 @@ def check_freshness(series_id: str, latest_obs: date | None, today: date,
             f"{series_id}: newest value is for {latest_obs:%B %Y}, "
             f"{behind} months behind (limit {max_months_behind})",
             {"series_id": series_id, "latest_obs_date": latest_obs.isoformat(),
-             "months_behind": behind, "threshold_months": max_months_behind},
+             "months_behind": behind, "threshold_months": max_months_behind,
+             "checked_on": today.isoformat()},
         )]
     return []
 

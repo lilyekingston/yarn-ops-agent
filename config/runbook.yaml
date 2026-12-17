@@ -1,0 +1,31 @@
+# The agent may only choose actions listed here. Plain Python code (not the AI)
+# enforces every rule in this file before anything runs.
+
+agent:
+  model: claude-sonnet-5-5
+  max_tool_calls: 10            # stop investigating after this many steps
+  min_confidence_for_auto: 0.7  # below this, a human must approve
+
+actions:
+  retry_run:
+    description: Rerun the pipeline for the event's source.
+    risk: low
+    auto_approve: true
+    max_per_event: 2
+    allowed_for_checks: [run_failed, row_count]
+    blocked_error_types: [AuthError]   # retrying won't fix bad credentials
+
+  acknowledge_event:
+    description: Mark the event as reviewed with a note. For expected or harmless events.
+    risk: low
+    auto_approve: true
+
+  open_issue:
+    description: Open an issue for a human with the diagnosis and evidence.
+    risk: low
+    auto_approve: true
+
+  pause_source:
+    description: Stop scheduled runs for a source until a human re-enables it.
+    risk: high
+    auto_approve: false                # always needs human approval
