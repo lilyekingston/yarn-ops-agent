@@ -43,6 +43,12 @@ def _tag_chaos(conn, run_id: int | None, chaos_name: str | None) -> None:
 
 def run_source(source: str, client=None, today: date | None = None,
                chaos_name: str | None = None) -> list[Event]:
+    with get_connection() as conn:
+        paused = conn.execute("SELECT reason FROM paused_sources WHERE source = %s",
+                              (source,)).fetchone()
+    if paused:
+        print(f"{source} is paused ({paused[0]}). Skipping.")
+        return []
     started = datetime.now(timezone.utc)
 
     try:
